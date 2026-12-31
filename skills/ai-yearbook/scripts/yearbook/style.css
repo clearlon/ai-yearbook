@@ -1,0 +1,120 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 500 16px/1.5 var(--font);
+  background: #07070f;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+.poster {
+  position: relative;
+  width: 540px;
+  height: 720px;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(550px 420px at 27% -8%, #30286a 0%, transparent 76%),
+    radial-gradient(500px 490px at 110% 60%, #16234c 0%, transparent 74%),
+    radial-gradient(350px 260px at 13% 104%, #201b44 0%, transparent 70%), #080812;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#ffffff05 1px, transparent 1px), linear-gradient(90deg, #ffffff05 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(#000, transparent);
+}
+.brand {
+  display: flex;
+  position: absolute;
+  top: 20px;
+  left: 21px;
+  right: 22px;
+  padding: 0;
+  height: 38px;
+  color: var(--ink);
+  align-items: center;
+}
+.brand-text b {
+  font-size: 16px;
+}
+.brand-text small {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.brand > div {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.brand i {
+  height: 13px;
+  width: 1px;
+  background: #ffffff3d;
+}
+.card {
+  position: absolute;
+  left: 19px;
+  width: 502px;
+  top: 78px;
+  height: 622px;
+  padding: 25px;
+  isolation: isolate;
+  overflow: hidden;
+  transition: none;
+}
+.plot {
+  display: block;
+}
+.plot text {
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1620px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.frame {
+  aspect-ratio: 3/4;
+  position: relative;
+  min-width: 0;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--zoom, 1));
+  transform-origin: top left;
+}
+@media (max-width: 1100px) {
+  main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 540px;
+  }
+}
+@media print {
+  main {
+    display: block;
+  }
+  .frame {
+    break-after: page;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+}

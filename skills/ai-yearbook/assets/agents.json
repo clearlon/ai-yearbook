@@ -1,0 +1,102 @@
+{
+  "codex": {
+    "name": "Codex",
+    "color": "#8f7dff"
+  },
+  "workbuddy": {
+    "name": "WorkBuddy",
+    "color": "#5ed6f2"
+  },
+  "kimi-code": {
+    "name": "Kimi Code",
+    "color": "#f6cf6a"
+  },
+  "claude-code": {
+    "name": "Claude Code",
+    "color": "#5fe3b6"
+  },
+  "claude-opus": {
+    "name": "Claude Code (Opus)",
+    "color": "#ff986f"
+  },
+  "cursor": {
+    "name": "Cursor",
+    "color": "#696b70"
+  },
+  "trae": {
+    "name": "TRAE 国际版",
+    "color": "#47d99b"
+  },
+  "trae-cn": {
+    "name": "TRAE 国内版",
+    "color": "#56b3a2"
+  },
+  "qclaw": {
+    "name": "QClaw",
+    "color": "#a49aff"
+  },
+  "codebuddy": {
+    "name": "CodeBuddy Code",
+    "color": "#7aa5f5"
+  },
+  "gemini-cli": {
+    "name": "Gemini CLI",
+    "color": "#73b5ff"
+  },
+  "copilot-cli": {
+    "name": "GitHub Copilot CLI",
+    "color": "#b8a9ff"
+  },
+  "opencode": {
+    "name": "OpenCode",
+    "color": "#accad1"
+  },
+  "cline": {
+    "name": "Cline",
+    "color": "#79cfec"
+  },
+  "roo-code": {
+    "name": "Roo Code",
+    "color": "#c6a6ff"
+  },
+  "kilo-code": {
+    "name": "Kilo Code",
+    "color": "#edc876"
+  },
+  "chatgpt": {
+    "name": "ChatGPT",
+    "color": "#62dfb6"
+  },
+  "claude-chat": {
+    "name": "Claude",
+    "color": "#ffad88"
+  },
+  "deepseek-chat": {
+    "name": "DeepSeek Chat",
+    "color": "#769eff"
+  },
+  "local-export": {
+    "name": "本地导入",
+    "color": "#9ca6bf"
+  },
+  "openclaw": {
+    "name": "OpenClaw",
+    "color": "#ff867f"
+  },
+  "deepseek-dsh": {
+    "name": "DeepSeek DSH",
+    "color": "#579afa"
+  },
+  "kimi": {
+    "name": "Kimi",
+    "color": "#fb8fcb"
+  },
+  "doubao": {
+    "name": "豆包",
+    "color": "#cae4ff"
+  },
+  "unknown": {
+    "name": "其他",
+    "color": "#aaa7c7"
+  }
+}

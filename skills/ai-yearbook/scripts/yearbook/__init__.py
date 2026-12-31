@@ -1,0 +1,1 @@
+"""Offline annual report renderer."""

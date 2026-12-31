@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'">
+<title>我的 AI 聊天年报</title>
+<style>@@css@@</style>
+<body>
+@@icons@@
+<template id="page">
+  <section class="frame"><article class="poster">
+    <div class="backdrop"></div>
+    <header class="brand">@@brand@@<span class="brand-text"><b>Observatory</b><small>Agent 交互观测站</small></span><div class="range"></div></header>
+    <div class="card"><svg class="plot" width="450" height="574" viewBox="0 0 450 574" style="overflow:visible"></svg></div>
+  </article></section>
+</template>
+<main></main>
+<script>
+@@script@@
+render(@@report@@,@@meta@@)
+function resize(){
+ const width=document.querySelector('.frame').clientWidth
+ document.documentElement.style.setProperty('--zoom',width/540)
+}
+resize()
+window.addEventListener('resize',resize)
+</script>
+</body></html>
