@@ -76,6 +76,7 @@ body {
   display: block;
 }
 .plot text {
+  text-rendering: geometricPrecision;
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
 }

@@ -98,5 +98,9 @@
   "unknown": {
     "name": "其他",
     "color": "#aaa7c7"
+  },
+  "yuanbao": {
+    "name": "腾讯元宝",
+    "color": "#30d984"
   }
 }

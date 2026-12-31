@@ -37,7 +37,7 @@ python3 -I -B -X utf8 scripts/check_first_run.py
 
 第一条检查文件和环境。第二条在临时用户目录测试，既不读取本人的聊天记录也不下载依赖。用户要求样例时运行 `python3 -I -B -X utf8 scripts/run.py --demo`，不允许下载依赖时加 `--offline`。检查九张图片、压缩包和网页。返回安装位置、版本和验证结论。
 
-只有用户要求生成个人报告时才按 SKILL.md 运行 `python3 -I -B -X utf8 scripts/run.py --local`。不将演示数据当作本人数据。豆包客户端导出另需用户明确要求。
+只有用户要求生成个人报告时才按 SKILL.md 运行 `python3 -I -B -X utf8 scripts/run.py --local`。不将演示数据当作本人数据。豆包客户端导出和元宝网页读取另需用户明确要求。
 
 ## 3. 升级和回退
 

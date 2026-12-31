@@ -1,11 +1,11 @@
 """Only known local record roots, or previously normalized machine shards."""
 import sqlite3
-from . import adapters, collect, doubao, stats
+from . import adapters, collect, doubao, stats, yuanbao
 from .privacy import exclude_local_sessions
 from .sources import AGENT_SOURCES
 
 
-def native(home, doubao_csv=None, only_doubao=False):
+def native(home, doubao_csv=None, only_doubao=False, yuanbao_path=None, only_yuanbao=False, yuanbao_web=None):
     loaders = [
         (("codex",), lambda: collect.collect_codex(home)),
         (("claude-code",), lambda: adapters.claude(home / ".claude", "claude-code")),
@@ -13,10 +13,11 @@ def native(home, doubao_csv=None, only_doubao=False):
         (("kimi", "kimi-code"), lambda: adapters.kimi(home)),
         (("workbuddy",), lambda: adapters.exclude_deleted(home / ".workbuddy", collect.collect_workbuddy(home))),
         (("doubao",), lambda: doubao.collect_doubao(home, doubao_csv)),
+        (("yuanbao",), lambda: yuanbao_web or yuanbao.collect_yuanbao(home, yuanbao_path)),
     ]
     records, inventory = [], {}
     for names, load in loaders:
-        if only_doubao and names != ("doubao",):
+        if (only_doubao and names != ("doubao",)) or (only_yuanbao and names != ("yuanbao",)):
             continue
         collect.failures.clear()
         try:
@@ -25,11 +26,16 @@ def native(home, doubao_csv=None, only_doubao=False):
             for name in names:
                 rows, meta = batches[name]
                 issues = dict(collect.failures)
+                if name == "yuanbao" and yuanbao_web:
+                    issues["visible_history_only"] = 1
                 if meta.get("read_errors"):
                     issues["unreadable"] = meta["read_errors"]
                 if meta.get("status") == "history_only":
                     issues["history_only"] = 1
                 inventory[name] = {"files": meta["files"], "issues": issues}
+                if name == "yuanbao":
+                    inventory[name].update(input="web" if yuanbao_web else "export",
+                                           skipped_nontext=meta["skipped_nontext"])
                 records.extend(rows)
         except (OSError, ValueError, RuntimeError, sqlite3.Error, TypeError,
                 KeyError, IndexError, AttributeError, OverflowError):
@@ -38,9 +44,11 @@ def native(home, doubao_csv=None, only_doubao=False):
     return records, inventory
 
 
-def prepare(home, data=None, supplement=None, *, doubao_csv=None, only_doubao=False):
+def prepare(home, data=None, supplement=None, *, doubao_csv=None, only_doubao=False, yuanbao_path=None, only_yuanbao=False, yuanbao_web=None):
     if data is None:
-        rows, inventory = native(home, doubao_csv, only_doubao)
+        rows, inventory = native(home, doubao_csv, only_doubao, yuanbao_path, only_yuanbao, yuanbao_web)
+        if (yuanbao_path or only_yuanbao or yuanbao_web) and not any(r["source"] == "yuanbao" for r in rows):
+            raise ValueError("指定的元宝数据没有可识别的带时间本人发言，请检查格式和登录状态。")
         if doubao_csv and (not inventory["doubao"].get("files") or inventory["doubao"]["issues"]):
             raise ValueError("指定的豆包表无法可靠解码，请检查格式。")
         if supplement:

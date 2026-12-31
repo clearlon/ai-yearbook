@@ -21,6 +21,7 @@
 | Claude Code、Opus | `.claude`、`.claude-opus` 下的 projects 和 history.jsonl，按会话补缺 |
 | Kimi、Kimi Code | `.kimi`、`.kimi-code` 下的 sessions 和 user-history。合并镜像记录，排除仅有文件时间的输入 |
 | WorkBuddy | `.workbuddy/projects` 会话和 `.workbuddy/workbuddy.db` 的会话删除标记 |
+| 腾讯元宝 | `.local/share/ai-yearbook/yuanbao/` 下的 JSON 和 ZIP。本人明确要求后也可[登录网页自动读取](yuanbao.md) |
 | 豆包 | `.local/share/agent-interaction-observatory/raw/doubao/messages.csv`。需要桌面端已导出的可见文字表，列为 `conversation_id,message_id,sender,ts,text`，发件人「我」，时间为 Unix 秒 |
 
 沿用本机已有的 `.local/share/agent-interaction-observatory/local-only-sessions.json` 排除名单。自动任务、助手、子代理、时间不可靠的记录不计。自然日用于活跃天数，夜间按早上 6 点换日，凌晨显示实际日期。Kimi 与 Kimi Code、Claude Code 与 Opus 在主力统计中分别合并。
@@ -57,7 +58,8 @@
 | --- | --- |
 | `python3 -I -B -X utf8 scripts/run.py --check` | 检查脚本、资源和本机工具，既不读取会话也不下载，不验证登录态或渲染能力 |
 | `python3 -I -B -X utf8 scripts/check_first_run.py --png` | 在空白的临时用户目录中模拟首次使用，检查无记录、只有一条记录、九张图片、重复运行与缺失资源。不联网，无浏览器时去掉 `--png` 检查 HTML |
-| `python3 -I -B -X utf8 scripts/run.py --demo --offline` | 用合成的七类记录和专题汇总运行完整流程，保留有演示标识的成品 |
+| `python3 -I -B -X utf8 scripts/run.py --demo --offline` | 用合成的八类记录和专题汇总运行完整流程，保留有演示标识的成品 |
+| `python3 -I -B -X utf8 scripts/check_yuanbao.py -v` | 检查元宝导入、去重和年报。模拟网页需 Playwright 与 Chromium |
 | `python3 -I -B -X utf8 scripts/check_doubao.py` | 只用合成记录检查豆包分页、字段解析、归档与校验。页面解析模拟需要 Node.js |
 
 - 文件缺失时先检查是否只解压了部分内容，或选错了同名目录。使用完整的原始技能文件夹，不能自行编造缺失的资源。

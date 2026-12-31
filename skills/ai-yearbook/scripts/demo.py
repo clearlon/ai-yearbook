@@ -24,6 +24,7 @@ def fixtures(home, year):
     """Exercise every native reader, deletion, mirrors, automation, opt-out and year cutoffs."""
     files = defaultdict(list)
     doubao = []
+    yuanbao = []
     counts = Counter()
     monthly = [0] * 12
     active = 0
@@ -46,6 +47,8 @@ def fixtures(home, year):
         size = 8 + (i * 29) % 21 + 2*m + (m % 4)*3
         for j in range(size):
             source = leads[m] if j % 4 else channels[(i+j) % len(channels)]
+            if j == 4 and i % 3 == 0:
+                source = "yuanbao"
             if j == 0 and i % 4 == 3:
                 source = "workbuddy"
                 ts = datetime(year, m+1, day.day, (m*3) % 5, (i*17)%60, tzinfo=BEIJING)
@@ -61,6 +64,9 @@ def fixtures(home, year):
                 codex("main", stamp, text, mid)
             elif source == "doubao":
                 doubao.append(["demo", mid, "我", int(ts.timestamp()), text])
+            elif source == "yuanbao":
+                yuanbao.append(dict(index=len(yuanbao), speaker="human", createTime=int(ts.timestamp()),
+                                    displayPrompt=text))
             elif source.startswith("claude"):
                 root = ".claude" if source == "claude-code" else ".claude-opus"
                 files[f"{root}/projects/demo/main.jsonl"].append(dict(
@@ -112,6 +118,8 @@ def fixtures(home, year):
         w.writerow(["conversation_id","message_id","sender","ts","text"])
         w.writerows(doubao)
         w.writerow(["demo", "placeholder", "我", int(ts.timestamp()), "[图片]"])
+    write(home / ".local/share/ai-yearbook/yuanbao/demo.json",
+          dict(conversationId="demo-yuanbao", convs=yuanbao))
     def metric(n):
         return dict(messages=n, chars=8*n, han=6*n)
     write(home / "snapshot.json", dict(through=f"{year}-12-31", months=[

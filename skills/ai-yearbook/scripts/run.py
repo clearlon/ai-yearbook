@@ -21,13 +21,13 @@ def check_files():
     assets = ("agents.json", "brand.html", "icons.svg", "rates.json", "theme.css")
     pages = ("__init__.py", "__main__.py", "browser.py", "model.py", "export.py", "cards.js",
              "page.html", "style.css", "Pair.swift", "Verify.swift", "motion.js")
-    modules = ("__init__", "adapters", "collect", "doubao", "frustration", "inventory",
+    modules = ("__init__", "adapters", "collect", "doubao", "yuanbao", "frustration", "inventory",
                "optional", "privacy", "semantic", "sources", "stats", "usage")
     required = [BASE.parent / "assets" / f for f in assets]
     required.extend(BASE / "yearbook" / f for f in pages)
     required.extend(BASE / "agent_observatory" / (m + ".py") for m in modules)
     required.extend(BASE / f for f in ("demo.py", "doubao_export.py", "doubao_desktop.py",
-                                        "doubao_read.js", "doubao_wire.py", "check_doubao.py"))
+                                        "doubao_read.js", "doubao_wire.py", "check_doubao.py", "yuanbao_web.py", "check_yuanbao.py"))
     missing = [p.name for p in required if not p.is_file() or not p.stat().st_size]
     if missing:
         raise SystemExit("技能文件不完整，请解压整个 ai-yearbook 目录。缺少 " + "、".join(missing))
@@ -47,6 +47,11 @@ def arguments():
     mode.add_argument("--local", action="store_true", help="只读统计本人支持的本机入口（默认）")
     mode.add_argument("--data", type=Path, help="只读本人观测站 data 目录，跳过原生采集")
     mode.add_argument("--doubao-only", action="store_true", help="仅用本人豆包消息表做年报")
+    mode.add_argument("--yuanbao-only", action="store_true", help="只统计腾讯元宝")
+    mode.add_argument("--check-yuanbao", action="store_true", help="临时登录元宝，最多检查侧栏前 5 个会话，仅输出数量")
+    yb = p.add_mutually_exclusive_group()
+    yb.add_argument("--yuanbao", type=Path, help="指定元宝 JSON、ZIP 或专用目录")
+    yb.add_argument("--export-yuanbao", action="store_true", help="本人登录独立元宝窗口后读取侧栏可见会话")
     db = p.add_mutually_exclusive_group()
     db.add_argument("--doubao-csv", type=Path, help="本次使用已有豆包 messages.csv，不覆盖默认表")
     db.add_argument("--export-doubao", action="store_true", help="先从 Mac 豆包客户端导出全量可见会话")
@@ -67,8 +72,14 @@ def arguments():
     p.add_argument("--compare-note", default="")
     p.add_argument("--history-note", default="")
     args = p.parse_args()
-    if not (args.check or args.demo or args.data or args.doubao_only):
+    if not (args.check or args.demo or args.data or args.doubao_only or args.yuanbao_only or args.check_yuanbao):
         args.local = True
+    if (args.yuanbao or args.export_yuanbao) and not (args.local or args.yuanbao_only):
+        p.error("元宝来源只能搭配 --local 或 --yuanbao-only。")
+    if args.offline and (args.check_yuanbao or args.export_yuanbao):
+        p.error("离线模式不启动元宝网页。")
+    if args.yuanbao:
+        args.yuanbao = args.yuanbao.expanduser().absolute()
     if (args.doubao_csv or args.export_doubao) and not (args.local or args.doubao_only):
         p.error("指定豆包来源只能搭配 --local 或 --doubao-only。")
     if args.restart_doubao and not args.export_doubao:
@@ -122,7 +133,8 @@ def prepare(a, scratch):
         import demo
         expected = demo.fixtures(home, year)
     rows, status = inventory.prepare(home, a.data, a.supplement, doubao_csv=a.doubao_csv,
-                                     only_doubao=a.doubao_only)
+                                     only_doubao=a.doubao_only, yuanbao_path=a.yuanbao,
+                                     only_yuanbao=a.yuanbao_only, yuanbao_web=a.yuanbao_web)
     counts = Counter()
     end = date(year, 12, 31)
     if not a.demo:
@@ -135,7 +147,7 @@ def prepare(a, scratch):
             if any(x.get("decoded") for x in status.values()):
                 print("识别到记录，但指定年份没有符合条件的本人发言。请核对年份和时间信息。")
             else:
-                print("没有识别到可用记录。请核对本机账户、文件权限，或提供自己的豆包表或观测站分片。")
+                print("没有识别到可用记录。请核对本机账户、文件权限，或提供自己的豆包表、元宝导出或观测站分片。")
             print("没有生成个人报告。只想预览可单独使用 --demo。")
         for name, entry in status.items():
             print(name, entry["status"], entry["messages"], ",".join(entry["issues"]))
@@ -172,7 +184,7 @@ def prepare(a, scratch):
             raise RuntimeError("演示数据核对失败")
         print("合成原始记录、逐月条数、活跃天数、复核短语、账本核对通过。")
     report.update(demo=a.demo, motto=a.motto, compareNote=a.compare_note, historyNote=a.history_note)
-    mode = "demo" if a.demo else "data" if a.data else "doubao" if a.doubao_only else "local"
+    mode = "demo" if a.demo else "data" if a.data else "yuanbao" if a.yuanbao_only else "doubao" if a.doubao_only else "local"
     audit = dict(mode=mode, through=report["through"],
                  messages=sum(report["days"]), activeDays=sum(bool(v) for v in report["days"]),
                  sources=status, topics=topics)
@@ -190,9 +202,9 @@ def clean_env(scratch):
     return env
 
 
-def runtime(a, env, use_browser=True):
+def runtime(a, env, use_browser=True, web=False):
     """Use an already available browser first. Install into an isolated cache only if needed."""
-    if a.html_only:
+    if a.html_only and not web:
         return sys.executable, "html"
     mode = "live" if a.live else "png"
     if a.live and (sys.platform != "darwin" or not all(shutil.which(x) for x in ("xcrun", "ffmpeg"))):
@@ -202,6 +214,9 @@ def runtime(a, env, use_browser=True):
     exe = cache / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     check = ("from playwright.sync_api import sync_playwright\n"
              "with sync_playwright() as p:\n b=p.chromium.launch(); b.close()")
+    if web:
+        check = ("from pathlib import Path\nfrom playwright.sync_api import sync_playwright\n"
+                 "with sync_playwright() as p:\n raise SystemExit(not Path(p.chromium.executable_path).is_file())")
     def usable(python):
         try:
             return subprocess.run([str(python), "-I", "-B", "-c", check], cwd=BASE,
@@ -221,7 +236,7 @@ def runtime(a, env, use_browser=True):
     env["PLAYWRIGHT_BROWSERS_PATH"] = str(cache / "browsers")
     if exe.is_file() and usable(exe):
         return exe, mode
-    system_browser = browser.locate() if use_browser else None
+    system_browser = browser.locate() if use_browser and not web else None
     if mode == "png" and system_browser:
         env["YEARBOOK_BROWSER"] = str(system_browser)
         return sys.executable, "browser"
@@ -231,17 +246,51 @@ def runtime(a, env, use_browser=True):
             for cmd in ([sys.executable, "-I", "-m", "venv", str(cache)],
                         [str(exe), "-I", "-m", "pip", "install", "--disable-pip-version-check",
                          "--only-binary=:all:", "playwright==1.58.0"],
-                        [str(exe), "-I", "-m", "playwright", "install", "chromium", "--only-shell"]):
+                        [str(exe), "-I", "-m", "playwright", "install", "chromium", *([] if web else ["--only-shell"])]):
                 subprocess.run(cmd, env=env, cwd=BASE, check=True, timeout=420)
             if usable(exe):
                 return exe, mode
         except (OSError, subprocess.SubprocessError):
             pass
+    if web:
+        raise SystemExit("元宝网页模式需要 Playwright 与完整 Chromium。也可用 --yuanbao 指定已有导出。")
     if system_browser:
         env["YEARBOOK_BROWSER"] = str(system_browser)
         return sys.executable, "browser"
     print("缺少可用的图片渲染环境，保留离线 HTML。请检查 Chrome、Edge 或 Playwright 与 Chromium。")
     return sys.executable, "html"
+
+
+def web_history(a):
+    # The helper has a disposable home. Only projected user rows travel through a private pipe.
+    with tempfile.TemporaryDirectory(prefix="yearbook-yuanbao-") as tmp:
+        env = clean_env(Path(tmp).resolve())
+        python, _ = runtime(a, env, web=True)
+        if sys.platform.startswith("linux"):
+            for key in ("DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR"):
+                if key in os.environ:
+                    env[key] = os.environ[key]
+        print("请在独立的腾讯元宝窗口内登录并展开历史侧栏，等待上限 3 分钟。", flush=True)
+        helper = ("import sys,json;sys.path.insert(0,sys.argv[1]);from yuanbao_web import send_result;"
+                  "send_result()")
+        result = subprocess.run([str(python), "-I", "-B", "-X", "utf8", "-c", helper, str(BASE),
+                                 "test" if a.check_yuanbao else "read"], env=env, cwd=BASE,
+                                stdin=subprocess.DEVNULL, capture_output=True)
+        if result.returncode:
+            reasons = {
+                10: "未找到历史列表，请确认已登录并展开侧栏。",
+                11: "历史列表过长，未确认已到末尾。",
+                12: "没有带时间的本人文字。",
+                13: "未能打开会话，请确认登录仍有效。",
+                14: "会话缺页或部分消息格式无法识别。",
+                15: "会话编号与侧栏不一致。",
+                16: "暂不支持当前网页的会话格式。",
+            }
+            reason = reasons.get(result.returncode, "请检查浏览器、登录、网络或网页格式。")
+            raise SystemExit("元宝读取未完成。" + reason + "未生成年报。")
+        rows, info = json.loads(result.stdout)
+        print("元宝侧栏会话", info["files"], "可识别本人文字", info["prompts"], "异常项", info["read_errors"])
+        return rows, info
 
 
 def main():
@@ -262,7 +311,11 @@ def main():
         print("实况工具", "已找到，导出时验证" if sys.platform == "darwin" and
               all(shutil.which(k) for k in ("xcrun", "ffmpeg")) else "不齐全或非 macOS")
         return
+    if a.check_yuanbao:
+        web_history(a)
+        return
     out = output_path(a)
+    a.yuanbao_web = web_history(a) if a.export_yuanbao else None
     if a.export_doubao:
         cmd = [sys.executable, "-I", "-B", "-X", "utf8", str(BASE / "doubao_export.py"), "--desktop"]
         if a.restart_doubao:
@@ -338,5 +391,5 @@ if __name__ == "__main__":
         main()
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, subprocess.SubprocessError) as err:
         reason = str(err) if type(err) in (ValueError, RuntimeError) and str(err).startswith(
-            ("演示数据", "所选年份", "请选择", "指定的豆包表")) else type(err).__name__
+            ("演示数据", "所选年份", "请选择", "指定的豆包表", "指定的元宝数据")) else type(err).__name__
         raise SystemExit("生成未完成，请检查来源、权限和环境。 " + reason) from None
