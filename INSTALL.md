@@ -1,6 +1,6 @@
 # 给安装技能的 Agent
 
-仓库为 `https://github.com/clearlon/ai-yearbook`，技能名为 `ai-yearbook`，唯一需要安装的目录是 [skills/ai-yearbook](skills/ai-yearbook)。它包括 SKILL.md、agents、scripts、assets、references。默认跟踪 main。要复现某一版，请选对应的 Git 标签，例如 `v1.0.0`。
+仓库为 `https://github.com/clearlon/ai-yearbook`，技能名为 `ai-yearbook`，唯一需要安装的目录是 [skills/ai-yearbook](skills/ai-yearbook)。它包括 SKILL.md、agents、scripts、assets、references。默认跟踪 main。要复现某一版，请选对应的 Git 标签，例如 `v1.1.1`。
 
 先确认当前宿主和用户授权。只要求安装时，不运行个人统计，不重启客户端。遇到同名目录先核对来源和版本，已有本地修改时先备份到技能发现目录之外。一次只选下面一种方式，避免多处重复安装。
 
@@ -12,7 +12,7 @@
 请安装 https://github.com/clearlon/ai-yearbook/tree/main/skills/ai-yearbook 到我的 Codex 技能目录，并运行 scripts/run.py --check 验收。
 ```
 
-使用安装器脚本时，传入 `--repo clearlon/ai-yearbook --path skills/ai-yearbook`。固定版本可加 `--ref v1.0.0`。
+使用安装器脚本时，传入 `--repo clearlon/ai-yearbook --path skills/ai-yearbook`。固定版本可加 `--ref v1.1.1`。
 
 **支持 Skills CLI 的宿主** 可以直接执行一条安装命令。下面使用 [Skills CLI](https://github.com/vercel-labs/skills) 1.13.1，需要 Node.js 22.20 或更高版本。仅运行匹配当前宿主的一条。
 

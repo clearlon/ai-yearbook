@@ -45,6 +45,10 @@
 
 ## 维护与素材
 
-[Agent 安装说明](INSTALL.md) · [发布检查清单](docs/maintaining.md) · [技能入口](skills/ai-yearbook/SKILL.md)
+[AGENTS.md](AGENTS.md) · [安装说明](INSTALL.md) · [发布检查清单](docs/maintaining.md) · [技能入口](skills/ai-yearbook/SKILL.md)
 
 本仓库供用户安装并在本机生成自己的年报。品牌图标来自 [LobeHub Icons](https://github.com/lobehub/lobe-icons)，保留[原许可](skills/ai-yearbook/assets/icons.svg)。产品名称与商标归各自权利人所有。外币换算使用内置历史月均汇率，详情见[费用口径](skills/ai-yearbook/references/inputs.md)。
+
+---
+
+⭐ 如果 AI Yearbook 帮你回顾了和 AI 一起走过的这一年，欢迎[在 GitHub 上点个 Star](https://github.com/clearlon/ai-yearbook)。
